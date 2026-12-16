@@ -35,7 +35,7 @@ jobs:
           test "$GITHUB_REF" = refs/heads/main
           test "$GITHUB_SHA" = "$EXPECTED_SHA"
           folder=community-nodes/n8n-nodes-apivault-shopify-finder
-          git diff --exit-code aa4d47e54dd1a77b0c1bd8f0c46f6aa754cbf485 HEAD -- "$folder"
+          git diff --exit-code de0cd6eeb8cefd8fcdf0d3e75b07ecaf36bc7d06 HEAD -- "$folder"
           cd "$folder"
           test "$(node -p "require('./package.json').name")" = n8n-nodes-apivault-shopify-finder
           test "$(node -p "require('./package.json').version")" = 0.5.0
