@@ -108,7 +108,7 @@
           "parameters": [
             {
               "name": "build",
-              "value": "0.17.5"
+              "value": "0.17.51"
             },
             {
               "name": "memory",

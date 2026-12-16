@@ -1,7 +1,7 @@
 {
   "name": "n8n-nodes-apivault-shopify-finder",
-  "version": "0.4.2",
-  "description": "Run Shopify Store Finder through the hosted Apify Actor and read its results",
+  "version": "0.5.0",
+  "description": "Find Shopify and WooCommerce stores with emails in n8n. Count matches, filter by traffic and sync leads to Sheets, HubSpot or Airtable.",
   "license": "MIT",
   "homepage": "https://apify.com/apivault_labs/website-leads-database",
   "keywords": [
@@ -12,7 +12,13 @@
     "no-code",
     "automation",
     "data-analysis",
-    "workflow-automation"
+    "workflow-automation",
+    "woocommerce",
+    "shopify",
+    "lead-generation",
+    "hubspot",
+    "airtable",
+    "google-sheets"
   ],
   "author": {
     "name": "ApiVault Labs",
@@ -32,7 +38,8 @@
   },
   "files": [
     "dist",
-    "examples"
+    "examples",
+    "index.js"
   ],
   "n8n": {
     "n8nNodesApiVersion": 1,

@@ -1,5 +1,13 @@
 # Shopify contact leads → CSV or Google Sheets
 
+[Open the filters on Apify](https://apify.com/apivault_labs/website-leads-database?utm_source=github_guide&utm_medium=integration&utm_campaign=website_leads) · [See the live price](https://apify.com/apivault_labs/website-leads-database/pricing) · [Get the n8n node](https://www.npmjs.com/package/n8n-nodes-apivault-shopify-finder)
+
+Search **73M+ website records** across 15 source groups by platform, country, contact availability or traffic. Sources overlap. One domain can occur in multiple groups. A stored email may be out of date.
+
+**Start with a count.** The count has no lead row charges. Export up to 50 matching records for $0.15 in row charges at $3 per 1,000 on all plans. Add $0.00005 per GB at startup and any applicable platform fees. A new export can bill repeated rows.
+
+[Get the five n8n automations and count preview](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder#pick-an-n8n-workflow)
+
 Build a small, reviewable ecommerce prospect list, then export it in the format your team uses.
 
 ![Shopify contact-lead workflow](campaign-cover.png)
@@ -24,14 +32,14 @@ No community-node installation is required. The template uses built-in n8n nodes
 3. Review the current price and spending limit in Console, then start the run.
 4. Once it finishes, inspect the run's `SUMMARY` record and Dataset. Download CSV from the Dataset export menu.
 
-One website record is one result, even when its email or phone field contains several semicolon-separated values. An upper limit of 10 is not a guarantee of 10 matching records. The database's 69M+ positioning refers to the overall historical website inventory, not 69M Shopify stores or contacts.
+One website record is one result, even when its email or phone field contains several semicolon-separated values. An upper limit of 10 is not a guarantee of 10 matching records. The database's 73M+ positioning refers to the overall historical website inventory, not 73M Shopify stores or contacts.
 
 ## Use the n8n template
 
 1. Download the workflow JSON using GitHub's **Raw / Download raw file** control.
 2. In n8n, import the JSON into a new workflow.
 3. Create an **HTTP Header Auth** credential with header name `Authorization` and value `Bearer YOUR_APIFY_TOKEN`. Select it on all six HTTP Request nodes. Keep the real token in n8n credentials, not in the workflow JSON or a public spreadsheet.
-4. Open **Configure export**. The default is a manual, 10-record US sample with a $0.15 event cap. Actor platform costs, if applicable, are separate. The template uses the checked `0.17.5` build; review the current contract before changing this pin.
+4. Open **Configure export**. The default is a manual, 10-record US sample with a $0.15 event cap. Actor platform costs, if applicable, are separate. The template uses the `0.17.51` build; review the current contract before changing this pin.
 5. Leave `sendToGoogleSheets: false` for the first test. Execute manually and download the generated file from **Download CSV**.
 6. For another audience, change the country or filters and review the spending cap before creating another run. Keep `maxItems` between 1 and 1,000 in this template.
 

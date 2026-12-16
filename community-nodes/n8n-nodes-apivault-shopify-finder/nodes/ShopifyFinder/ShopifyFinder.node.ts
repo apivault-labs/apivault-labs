@@ -20,7 +20,7 @@ export class ShopifyFinder implements INodeType {
     1,
     2
   ],
-  "description": "Run Shopify Store Finder through the hosted Apify Actor and read its results",
+  "description": "Count stores or export Shopify and WooCommerce leads by country, email and traffic",
   "defaults": {
     "name": "Shopify & WooCommerce Leads Database"
   },
@@ -300,7 +300,7 @@ export class ShopifyFinder implements INodeType {
   {
     "displayName": "Minimum monthly visits",
     "name": "minMonthlyVisits",
-    "description": "Actor input: Minimum monthly visits",
+    "description": "Lower limit for monthly visits (zero leaves this limit unset in v2)",
     "type": "number",
     "default": 0,
     "typeOptions": {
@@ -317,7 +317,7 @@ export class ShopifyFinder implements INodeType {
   {
     "displayName": "Maximum monthly visits",
     "name": "maxMonthlyVisits",
-    "description": "Actor input: Maximum monthly visits",
+    "description": "Upper limit for monthly visits (zero leaves this limit unset in v2)",
     "type": "number",
     "default": 0,
     "typeOptions": {
@@ -481,6 +481,10 @@ const body: Record<string, unknown> = {};
 				body["onlyWithTrafficData"] = this.getNodeParameter("onlyWithTrafficData", i);
 				body["minMonthlyVisits"] = this.getNodeParameter("minMonthlyVisits", i);
 				body["maxMonthlyVisits"] = this.getNodeParameter("maxMonthlyVisits", i);
+				if (this.getNode().typeVersion >= 2) {
+					if (body.minMonthlyVisits === 0) delete body.minMonthlyVisits;
+					if (body.maxMonthlyVisits === 0) delete body.maxMonthlyVisits;
+				}
 				body["trafficSortOrder"] = this.getNodeParameter("trafficSortOrder", i);
 				body["hasPhone"] = this.getNodeParameter("hasPhone", i);
 				body["sortDesc"] = this.getNodeParameter("sortDesc", i);

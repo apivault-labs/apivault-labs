@@ -1,33 +1,53 @@
-# Shopify & WooCommerce Leads Database — n8n node
+# Find up to 50 Shopify stores with emails for $0.15 in row charges
 
-Calls the hosted [Apify Actor](https://apify.com/apivault_labs/website-leads-database). Requires your own Apify credential; Apify run charges apply.
+[Open the filters on Apify](https://apify.com/apivault_labs/website-leads-database?utm_source=github&utm_medium=integration&utm_campaign=website_leads) · [See the live price](https://apify.com/apivault_labs/website-leads-database/pricing) · [Get the n8n node](https://www.npmjs.com/package/n8n-nodes-apivault-shopify-finder)
 
-Install `n8n-nodes-apivault-shopify-finder` through Settings → Community nodes → Install in self-hosted n8n.
+Search **73M+ website records** across 15 source groups by platform, country, contact availability or traffic. Sources overlap. One domain can occur in multiple groups. A stored email may be out of date.
 
-## Upgrade compatibility
+**Start with a count.** The count has no lead row charges. Export up to 50 matching records for $0.15 in row charges at $3 per 1,000 on all plans. Add $0.00005 per GB at startup and any applicable platform fees. A new export can bill repeated rows.
 
-Existing node names, credential type and input parameter names are retained. Existing version 1 workflows keep their previous charge behavior unless an event cap is selected. New version 2 nodes default to a $0.05 event charge cap and 1,000 downloaded rows; platform usage can be charged separately. Select Read Existing Run and provide the Run ID to resume without starting a paid duplicate. Full output includes run metadata, SUMMARY and ERRORS when available. Dataset rows retain their original fields and paired input item. Actor build is latest.
+## Pick an n8n workflow
 
-Runtime dependencies: none. n8n Cloud availability requires separate n8n verification.
+- [Count US Shopify stores with email before buying rows](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder/blob/main/examples/quickstart-workflow.json)
+- [Build a US Shopify prospect sheet with up to 50 stores](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder/blob/main/examples/shopify-to-google-sheets.json)
+- [Sync WooCommerce contacts to HubSpot by email](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder/blob/main/examples/woocommerce-to-hubspot.json)
+- [Combine Shopify and WooCommerce in one Airtable base](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder/blob/main/examples/ecommerce-to-airtable.json)
+- [Find stores with 10,000+ monthly visits and export CSV](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder/blob/main/examples/stores-by-traffic.json)
+- [Refresh HubSpot weekly without duplicate contact emails](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder/blob/main/examples/weekly-crm.json)
 
-<!-- apivault-integrations:start -->
-## Hosted Actor and integrations
+## See the output
 
-- [Run Shopify & WooCommerce Database | 70M+ Records, Emails & Phones on Apify](https://apify.com/apivault_labs/website-leads-database).
-- [Current pricing and usage terms](https://apify.com/apivault_labs/website-leads-database/pricing).
-- [n8n community package: n8n-nodes-apivault-shopify-finder](https://www.npmjs.com/package/n8n-nodes-apivault-shopify-finder).
-- [n8n source and usage](https://github.com/apivault-labs/n8n-nodes-apivault-shopify-finder).
-- [Python client](https://github.com/apivault-labs/website-leads-database-python).
+| domain | email | company | country |
+|---|---|---|---|
+| trail.example | hello@trail.example | Trail Supply | US |
+| linen.example | sales@linen.example | Linen Studio | US |
 
-An Apify account and API token are required. Hosted Actor/platform charges apply. npm publication is not n8n verification or confirmation of n8n Cloud availability.
-<!-- apivault-integrations:end -->
+Illustrative data only. [Inspect fields and coverage on Apify](https://apify.com/apivault_labs/website-leads-database).
 
-## 0.4.1 failure guidance
+## Your first run
 
-FAILED, TIMED-OUT and ABORTED runs now report their final status and link to the exact run in Apify Console. Inspect the cause before starting another run. If reading fails because of a connection or Dataset error, keep the Run ID and use Read Existing Run to continue reading without a paid duplicate. No start request is automatically retried.
+1. On a self-hosted n8n instance with community nodes enabled, install `n8n-nodes-apivault-shopify-finder` version 0.5.0 or later under Settings → Community Nodes.
+2. Open a template above, download its raw JSON and import the file into a new workflow. Select your Apify credential in n8n. Keep tokens out of workflow fields and shared exports.
+3. Execute the count template first. Open **Count matches → countSummary**. Check total and isComplete before exporting. Results are segment counts and may overlap. Change the platform or country to match your target export.
+4. Import one export template separately. Connect its destination before running. Start with a test sheet or sandbox. Each template is inactive on import. Exports use the latest Actor build, an input limit of 50 and a $0.16 event cap. In v2 a zero traffic bound means no limit on that side. The node alone defaults to a $0.05 cap in v2.
 
-## Continue an export in 0.4.2
+## Destination setup
 
-Choose **Run, Rows and Diagnostics** in Execution Options to include the Actor's continuation. Copy the complete **continuation.resumeInput** into **Resume Input JSON** on the next Run Actor node. You can also obtain it from **EXPORT_CONTINUATION** in the run's Key-Value Store. This object supplies the next run's filters and cursor. Edit maxItems inside that object to choose a different page size.
+| Destination | Prepare before running | What changes |
+|---|---|---|
+| Sheets | Select a spreadsheet with a Leads tab and headers domain, email, company, country | Append or update by domain |
+| Airtable | Select a base and table with the same four text fields | Upsert by domain |
+| HubSpot | Select OAuth2 with contact read/write access | Create or update by email, including website |
+| Traffic CSV | Open the last node's binary output | Download stores with at least 10,000 estimated monthly visits |
 
-**Read Existing Run** reads results already produced by that Run ID. To collect another page, start a Run Actor node with the complete resumeInput. An offset alone uses the currently ready index when no saved session is available. Keep the complete resumeInput to continue the previous source selection.
+The workflows keep the first email and skip malformed addresses or domains. Fewer contacts may reach the destination than were billed. Review existing CRM automation before writing. No template sends outreach.
+
+**Weekly sync** runs Mondays at 09:00 in the workflow timezone after activation. It advances by the delivered page size after a successful sync and stops requesting pages at the end. Manual tests can write contacts and incur charges but do not persist progress. Offsets can shift as the index changes. Email upserts limit duplicates in HubSpot, but repeat exports can still be billed. Disable the schedule on errors and inspect the saved run before restarting.
+
+## Recover a run or continue a large export
+
+Requests to start the Actor identify this integration and version via User-Agent. No extra tracking service is called.
+
+Choose Read Existing Run and enter the run ID to recover results without starting another run. Select Run, Rows and Diagnostics for summary, errors and continuation. For a new paid page paste the complete continuation.resumeInput into Resume Input JSON. Keep the same filters and use a saved cursor within 24 hours. Never share saved cursors or customer data.
+
+[Use Python instead](https://github.com/apivault-labs/website-leads-database-python) · [See the Actor inputs](https://apify.com/apivault_labs/website-leads-database/input-schema)

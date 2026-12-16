@@ -27,7 +27,7 @@ export const executionProperties: INodeProperties[] = [
 		{ displayName: 'Maximum Rows to Read', name: 'maxRows', type: 'number', default: 1000,
 			typeOptions: { minValue: 1, maxValue: 100000, numberPrecision: 0 }, description: 'Download cap only. Actor input limits control paid collection.' },
 		{ displayName: 'Output', name: 'output', type: 'options', default: 'rows',
-			options: [{ name: 'Dataset Rows', value: 'rows' }, { name: 'Run, Rows and Diagnostics', value: 'full' }], description: 'Include SUMMARY and ERRORS to inspect partial or empty results' },
+			options: [{ name: 'Dataset Rows', value: 'rows' }, { name: 'Run, Rows and Diagnostics', value: 'full' }], description: 'Include COUNT_SUMMARY for counts, SUMMARY and ERRORS to inspect partial or empty results' },
 	] },
 ];
 
@@ -48,7 +48,7 @@ export async function runActor(context: IExecuteFunctions, item: number, actorId
 			const qs: IDataObject = { build: 'latest' };
 			if (cap !== undefined) qs.maxTotalChargeUsd = cap;
 			// Never retry POST: a duplicate could create a second paid Actor run.
-			const started = await request({ method: 'POST', url: `${API}/acts/${id(actorId)}/runs`, body: body as IDataObject, qs, json: true });
+			const started = await request({ method: 'POST', url: `${API}/acts/${id(actorId)}/runs`, headers: { 'User-Agent': 'n8n-nodes-apivault-shopify-finder/0.5.0' }, body: body as IDataObject, qs, json: true });
 			runId = id(started?.data?.id);
 		} else if (mode === 'read') runId = id(options.runId);
 		else throw new Error('Unsupported run mode');
@@ -62,6 +62,20 @@ export async function runActor(context: IExecuteFunctions, item: number, actorId
 			if (['FAILED', 'TIMED-OUT', 'ABORTED'].includes(run.status)) { terminalStatus = run.status; throw new Error('Run did not succeed'); }
 		}
 		const datasetId = id(run.defaultDatasetId);
+		const counting = body.workflow === 'count' || body.countOnly === true;
+		let countSummary: IDataObject | null = null;
+		if (counting || mode === 'read') {
+			const store = id(run.defaultKeyValueStoreId);
+			try {
+				const record = await request({ method: 'GET', url: API + '/key-value-stores/' + store + '/records/COUNT_SUMMARY', json: true });
+				if (!record || typeof record !== 'object' || Array.isArray(record) || !Number.isSafeInteger(record.total) || record.total < 0) throw new Error('Invalid count');
+				countSummary = record;
+			} catch (error) {
+				const e = error as { statusCode?: number; response?: { status?: number } };
+				if (counting || (e.statusCode !== 404 && e.response?.status !== 404)) throw new NodeOperationError(context.getNode(), 'Count summary unavailable');
+			}
+			if (countSummary && options.output !== 'full') return [{ runId, datasetId, countSummary }];
+		}
 		const dataset = await request({ method: 'GET', url: `${API}/datasets/${datasetId}`, json: true });
 		const rows: IDataObject[] = [];
 		while (rows.length < maxRows) {
@@ -83,7 +97,7 @@ export async function runActor(context: IExecuteFunctions, item: number, actorId
 					else throw new NodeOperationError(context.getNode(), 'Diagnostics unavailable');
 				}
 			}
-			return [{ runId, datasetId, status: run.status, rows, summary: records.SUMMARY ?? null, errors: records.ERRORS ?? null, continuation: records.EXPORT_CONTINUATION ?? null, truncated }];
+			return [{ runId, datasetId, status: run.status, rows, ...(countSummary ? { countSummary } : {}), summary: records.SUMMARY ?? null, errors: records.ERRORS ?? null, continuation: records.EXPORT_CONTINUATION ?? null, truncated }];
 		}
 		return rows.map(row => ({ ...row, _apifyRunId: runId, _apifyTruncated: truncated }));
 	} catch {
